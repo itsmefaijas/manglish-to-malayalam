@@ -1,0 +1,1 @@
+{ "name": "manglish-to-malayalam", "version": "1.0.0", "private": true, "description": "Phonetic Manglish to Malayalam converter with reverse mode", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }
