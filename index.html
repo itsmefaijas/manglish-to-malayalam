@@ -18,11 +18,36 @@
 <section class="card">
   <div class="row"><label class="field">Direction<select id="dir"><option value="ml">Manglish → Malayalam</option><option value="en">Malayalam → Manglish</option></select></label>
   <label class="field"><span><input id="lower" type="checkbox"> Ignore capital letters</span></label>
-  <label class="field"><span><input id="samv" type="checkbox" checked> Word-ending u as ് (undu → ഉണ്ട്)</span></label></div>
+  <label class="field"><span><input id="samv" type="checkbox" checked> Word-ending u as ് (undu → ഉണ്ട്)</span></label>
+  <label class="field"><span><input id="digits" type="checkbox"> Malayalam digits (൧൨൩)</span></label></div>
   <label class="field" id="inLabel">Type here<textarea id="in" rows="5" autocapitalize="off" autocomplete="off" spellcheck="false">ente naaTTil ellaavarum sukhamaaNO? innu nalla mazha undu.</textarea></label>
+  <div class="alts" id="alts" aria-live="polite"></div>
   <label class="field">Result<textarea id="out" rows="5" readonly></textarea></label>
-  <div class="row"><button class="primary" id="copy" type="button">Copy</button><button id="wa" type="button">Share on WhatsApp</button><span class="note" id="count"></span></div>
+  <div class="row"><button class="primary" id="copy" type="button">Copy</button><button id="wa" type="button">Share on WhatsApp</button><button id="txt" type="button">Save .txt</button><span class="note" id="count"></span></div>
   <p class="note">Put English words inside curly braces to keep them as they are: <code>{GitHub}</code>. Use <code>_</code> to stop two letters joining: <code>kal_paaTu</code>.</p>
+</section>
+<section class="card">
+  <h2>Type straight in Malayalam</h2>
+  <p class="note">Each word turns into Malayalam when you press space or a punctuation mark. Words in <code>{braces}</code> stay as typed.</p>
+  <textarea id="live" rows="4" lang="ml" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="type: ente peru …"></textarea>
+  <div class="row"><button id="liveCopy" type="button">Copy</button><button id="liveClear" type="button">Clear</button></div>
+</section>
+<section class="card">
+  <h2>My words</h2>
+  <p class="note">Words that come out wrong, or names you use often. Saved on this device and used everywhere on this page.</p>
+  <div class="row"><label class="field">You type<input id="dk" placeholder="manakkatha" autocapitalize="off"></label><label class="field">You want<input id="dv" lang="ml" placeholder="മനക്കഥ"></label><button id="dAdd" type="button">Add</button></div>
+  <ul class="dict" id="dict"></ul>
+</section>
+<section class="card">
+  <h2>Quote card</h2>
+  <p class="note">Turns the result into a square picture for Instagram or WhatsApp status.</p>
+  <div class="row">
+    <label class="field">Background<select id="bg"><option value="night">Night blue</option><option value="sunset">Sunset</option><option value="leaf">Green</option><option value="paper">Paper</option></select></label>
+    <label class="field">Text size<input id="fsz" type="range" min="36" max="110" value="64"></label>
+    <label class="field">Small line at the bottom<input id="sig" placeholder="@your_page"></label>
+  </div>
+  <canvas id="card" width="1080" height="1080" aria-label="Quote card preview"></canvas>
+  <div class="row"><button id="png" type="button" class="primary">Save picture</button></div>
 </section>
 <section class="card"><h2>Cheat sheet</h2><p class="note">Capital letters matter: <code>t</code> ട, <code>th</code> ത, <code>l</code> ല, <code>L</code> ള, <code>n</code> ന, <code>N</code> ണ, <code>r</code> ര, <code>R</code> റ, <code>e</code> എ, <code>E</code> ഏ, <code>o</code> ഒ, <code>O</code> ഓ.</p><div class="cheat" id="cheat"></div></section>
 </main>

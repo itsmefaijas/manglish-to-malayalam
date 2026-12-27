@@ -31,3 +31,24 @@ test('reverse', () => {
   assert.equal(M.toManglish('അവൻ'), 'avan');
   for (const w of ['കേരളം', 'എന്റെ', 'നാട്ടിൽ', 'പൂരം', 'സുഖമാണോ', 'മലയാളം']) assert.equal(M.toMalayalam(M.toManglish(w)), w, w);
 });
+
+test('my words dictionary', () => {
+  const dict = { manakkatha: 'മനക്കഥ', github: 'GitHub' };
+  assert.equal(M.toMalayalam('ente manakkatha page {OK}', { dict }), 'എന്റെ മനക്കഥ പേജ് OK'.replace('പേജ്', M.toMalayalam('page')));
+  assert.equal(M.toMalayalam('Manakkatha', { dict }), 'മനക്കഥ');
+});
+
+test('alternatives for mixed-up letters', () => {
+  const a = M.alternatives('mala');
+  assert.ok(a.some(x => x.ml === 'മള'), JSON.stringify(a)); assert.ok(a.length <= 6);
+  const b = M.alternatives('thanne'); assert.ok(b.some(x => x.latin === 'tanne'));
+  assert.ok(!M.alternatives('mala').some(x => x.ml === M.word('mala', {})));
+});
+
+test('type-in-place and digits', () => {
+  assert.deepEqual(M.liveConvert('ente ', 5), { text: 'എന്റെ ', caret: 6 });
+  assert.deepEqual(M.liveConvert('എന്റെ amma, x', 11), { text: 'എന്റെ അമ്മ, x', caret: 11 });
+  assert.deepEqual(M.liveConvert('ente', 4), { text: 'ente', caret: 4 });
+  assert.deepEqual(M.liveConvert('{GitHub ', 8), { text: '{GitHub ', caret: 8 });
+  assert.equal(M.mlDigits('2027'), '൨൦൨൭');
+});

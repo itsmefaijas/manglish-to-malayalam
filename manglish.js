@@ -47,7 +47,10 @@
     o = o || {};
     return String(text || '').split(/(\{[^}]*\})/).map(function (part) {
       if (/^\{[^}]*\}$/.test(part)) return part.slice(1, -1);
-      return part.replace(/[A-Za-z_]+/g, function (w) { return word(o.lowercase ? w.toLowerCase() : w, o); });
+      return part.replace(/[A-Za-z_]+/g, function (w) {
+        if (o.dict) { var hit = o.dict[w] != null ? o.dict[w] : o.dict[w.toLowerCase()]; if (hit != null) return hit; }
+        return word(o.lowercase ? w.toLowerCase() : w, o);
+      });
     }).join('');
   }
   // reverse: Malayalam → simple Manglish
@@ -70,5 +73,38 @@
     return out;
   }
   var CHEAT = [['a aa i ee u oo e E ai o O au', 'അ ആ ഇ ഈ ഉ ഊ എ ഏ ഐ ഒ ഓ ഔ'], ['k kh g gh ng', 'ക ഖ ഗ ഘ ങ്ങ'], ['ch chh j jh nj', 'ച ഛ ജ ഝ ഞ'], ['t/T Th D Dh N', 'ട ഠ ഡ ഢ ണ'], ['th thh dh n', 'ത ഥ ദ ന'], ['p ph/f b bh m', 'പ ഫ ബ ഭ മ'], ['y r R l L zh v', 'യ ര റ ല ള ഴ വ'], ['sh S s h', 'ശ ഷ സ ഹ'], ['nt nd tt ndh', 'ന്റ ണ്ട ട്ട ന്ദ'], ['M H _', 'ം ഃ (break)']];
-  return { CONS: CONS, VOWELS: VOWELS, CHEAT: CHEAT, word: word, toMalayalam: toMalayalam, toManglish: toManglish };
+  /** Other ways a word could be meant, for the letters people mix up (n/N, l/L, r/R, t/th, d/dh, e/E, o/O). */
+  function alternatives(w, o, max) {
+    var swaps = [['n', 'N'], ['l', 'L'], ['r', 'R'], ['th', 't'], ['dh', 'd'], ['e', 'E'], ['o', 'O'], ['s', 'sh']], seen = {}, out = [], first = word(w, o || {});
+    seen[first] = 1;
+    swaps.forEach(function (p) {
+      [[p[0], p[1]], [p[1], p[0]]].forEach(function (q) {
+        var idx = w.indexOf(q[0]);
+        while (idx >= 0) {
+          if (q[0] === 't' && w[idx + 1] === 'h') { idx = w.indexOf(q[0], idx + 1); continue; }
+          if (q[0] === 'd' && w[idx + 1] === 'h') { idx = w.indexOf(q[0], idx + 1); continue; }
+          if (q[0] === 's' && w[idx + 1] === 'h') { idx = w.indexOf(q[0], idx + 1); continue; }
+          var v = w.slice(0, idx) + q[1] + w.slice(idx + q[0].length), r = word(v, o || {});
+          if (!seen[r]) { seen[r] = 1; out.push({ latin: v, ml: r }); }
+          idx = w.indexOf(q[0], idx + 1);
+        }
+      });
+    });
+    return out.slice(0, max || 6);
+  }
+  /**
+   * Type-in-place: when the text before the caret ends with a space or punctuation, the Latin word just before it
+   * turns into Malayalam. Returns { text, caret }.
+   */
+  function liveConvert(text, caret, o) {
+    var before = text.slice(0, caret), after = text.slice(caret), m = /([A-Za-z_]+)([\s.,!?;:)"'-])$/.exec(before);
+    if (!m) return { text: text, caret: caret };
+    var open = before.lastIndexOf('{'), close = before.lastIndexOf('}');
+    if (open > close) return { text: text, caret: caret };
+    var conv = toMalayalam(m[1], o), nb = before.slice(0, before.length - m[0].length) + conv + m[2];
+    return { text: nb + after, caret: nb.length };
+  }
+  /** Malayalam digits ൦–൯. */
+  function mlDigits(s) { return String(s || '').replace(/[0-9]/g, function (d) { return String.fromCharCode(0x0D66 + +d); }); }
+  return { alternatives: alternatives, liveConvert: liveConvert, mlDigits: mlDigits, CONS: CONS, VOWELS: VOWELS, CHEAT: CHEAT, word: word, toMalayalam: toMalayalam, toManglish: toManglish };
 });
